@@ -1,6 +1,28 @@
 {
   "updates": [
     {
+      "weekOf": "2026-11-23",
+      "date": "2026-11-29",
+      "createdAt": "2026-11-30T04:22:53.501Z",
+      "model": "qwen2.5:14b",
+      "headline": "Four runs this week, good reading progress.",
+      "running": {
+        "status": "good",
+        "note": "Four runs this week, 15.8 km; longest run was 20 minutes. Keep building up to 30 minutes on the treadmill."
+      },
+      "reading": {
+        "status": "minor",
+        "note": "Read 293 pages this week, ahead of the pace needed. Keep up the strong reading pace."
+      },
+      "message": "Keep up the good work on the runs and reading. Next week, aim for four runs and 250 pages.",
+      "targets": {
+        "runs": 4,
+        "longestRunMinutes": 25,
+        "pages": 250
+      },
+      "adjusted": []
+    },
+    {
       "weekOf": "2026-11-16",
       "date": "2026-11-22",
       "createdAt": "2026-11-23T04:10:13.345Z",
