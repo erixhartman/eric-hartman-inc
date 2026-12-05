@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T02:21:01.176Z",
+  "updatedAt": "2026-12-05T04:19:37.000Z",
   "startDate": "2026-11-18",
   "runs": [
     {
@@ -86,7 +86,7 @@
       "title": "The Yiddish Policemen's Union",
       "author": "Michael Chabon",
       "pages": 418,
-      "page": 155
+      "page": 205
     },
     {
       "id": 4,
@@ -272,6 +272,11 @@
       "date": "2026-12-03",
       "bookId": 3,
       "pages": 30
+    },
+    {
+      "date": "2026-12-04",
+      "bookId": 3,
+      "pages": 50
     }
   ]
 }
