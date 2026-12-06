@@ -308,7 +308,7 @@ function Line2({ books, log, stats, weeks }: { books: Book[]; log: ReadingEntry[
               </span>
               <span className="book-progress">
                 <span className="bar line-2" role="img" aria-label={`${Math.round(p * 100)}% read`}><span style={{ width: `${p * 100}%` }} /></span>
-                <span className="book-state">{p >= 1 ? 'Finished' : p > 0 ? `Reading now, page ${b.page} of ${b.pages}` : 'Not started'}</span>
+                <span className="book-state">{p >= 1 ? 'Finished' : p > 0 ? `Reading now, page ${b.page} of ${b.pages}` : `Not started, ${b.pages} pages`}</span>
               </span>
             </li>
           )
