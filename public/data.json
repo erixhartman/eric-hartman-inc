@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T20:08:24.820Z",
+  "updatedAt": "2026-12-06T22:55:47.261Z",
   "startDate": "2026-11-18",
   "runs": [
     {
@@ -99,8 +99,8 @@
       "id": 3,
       "title": "The Yiddish Policemen's Union",
       "author": "Michael Chabon",
-      "pages": 418,
-      "page": 335
+      "pages": 411,
+      "page": 411
     },
     {
       "id": 4,
@@ -121,7 +121,7 @@
       "title": "The Dawn of Everything",
       "author": "David Graeber & David Wengrow",
       "pages": 704,
-      "page": 0
+      "page": 1
     },
     {
       "id": 7,
@@ -306,6 +306,16 @@
       "date": "2026-12-06",
       "bookId": 3,
       "pages": 38
+    },
+    {
+      "date": "2026-12-06",
+      "bookId": 3,
+      "pages": 76
+    },
+    {
+      "date": "2026-12-06",
+      "bookId": 6,
+      "pages": 1
     }
   ]
 }
