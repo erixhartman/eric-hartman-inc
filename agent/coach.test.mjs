@@ -204,3 +204,9 @@ test('Ollama requests carry the tools and send results back by tool name', async
   assert.equal(toolMsg.tool_name, 'get_week')
   assert.ok(JSON.parse(toolMsg.content).running.currentPhase)
 })
+
+test('an ahead-of-pace reader keeps good service when the model reports a delay', () => {
+  const input = { ...good, reading: { ...good.reading, status: 'minor' } }
+  assert.equal(facts.reading.paceCheck.status, 'good')
+  assert.equal(sanitizeCheckin(input, data, facts).checkin.reading.status, 'good')
+})
