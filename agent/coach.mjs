@@ -85,7 +85,13 @@ export function weekFacts(data, previous) {
   const seasonDays = Math.max(1, M.daysBetween(data.startDate, M.OPENING_DAY))
   const expectedByNow = Math.round((s.total * Math.min(s.daysIn, seasonDays)) / seasonDays)
   const seasonGap = s.read - expectedByNow
+  const weekOfPages = Math.ceil(7 * s.total / seasonDays)
+  let status = 'good'
+  if (seasonGap < 0) {
+    status = NOW < M.OPENING_DAY && -seasonGap <= weekOfPages ? 'minor' : 'major'
+  }
   reading.paceCheck = {
+    status,
     seasonSoFar: `${s.read} pages read; an even pace would be ${expectedByNow} by now, so ${Math.abs(seasonGap)} pages ${seasonGap >= 0 ? 'ahead' : 'behind'}. ${Math.round(s.actualPerDay)} a day so far against ${Math.ceil(s.needPerDay)} needed from here.`,
     thisWeek: `${reading.thisWeek.pages} pages this week against ${neededWeek} needed per week: ${Math.abs(weekGap)} ${weekGap >= 0 ? 'over' : 'short'}.`,
   }
@@ -193,7 +199,7 @@ export function sanitizeCheckin(input, data, facts, { strict = false } = {}) {
     checkin: {
       headline: trimTo(input.headline, 90),
       running: { status: input.running.status, note: trimTo(input.running.note, 260) },
-      reading: { status: input.reading.status, note: trimTo(input.reading.note, 260) },
+      reading: { status: facts.reading.paceCheck.status, note: trimTo(input.reading.note, 260) },
       message: trimTo(input.message ?? '', 600),
       targets,
       adjusted,
@@ -259,7 +265,7 @@ Every Sunday you review the week and post a check-in on the tracker. Anyone can 
 How to work:
 1. You've already called get_week; its result is above.
 2. Compare the week with the plan (running.planCheck), the reading pace (reading.paceCheck) and last week's targets (lastTargetsVsActual).
-   Base the reading status on the season-so-far pace; mention this week too.
+   Use reading.paceCheck.status and explain the season pace in the reading note. Mention this week too.
 3. Call post_checkin exactly once with a status for each goal and next week's targets, inside targetLimits.
 
 Rules:
