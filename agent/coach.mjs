@@ -30,7 +30,31 @@ const KEEP_UPDATES = 30
 const PROVIDER = process.env.COACH_PROVIDER || 'ollama'
 const MODEL = process.env.COACH_MODEL || (PROVIDER === 'anthropic' ? 'claude-haiku-5-5' : 'qwen2.5:14b')
 const DRY_RUN = process.argv.includes('--dry-run')
-const NOW = process.env.COACH_DATE || M.today()
+// A queued Sunday job can start after midnight in Toronto.
+export function reviewSunday(today) {
+  const sunday = M.addDays(M.weekStart(today), 6)
+  return sunday === today ? sunday : M.addDays(sunday, -7)
+}
+
+const NOW = process.env.COACH_DATE || reviewSunday(M.today())
+
+export function throughReviewDate(data, date) {
+  const laterPages = new Map()
+  for (const entry of data.reading ?? []) {
+    if (entry.date > date) {
+      laterPages.set(entry.bookId, (laterPages.get(entry.bookId) ?? 0) + entry.pages)
+    }
+  }
+  return {
+    ...data,
+    runs: data.runs.filter((run) => run.date <= date),
+    reading: (data.reading ?? []).filter((entry) => entry.date <= date),
+    books: data.books.map((book) => ({
+      ...book,
+      page: Math.max(0, book.page - (laterPages.get(book.id) ?? 0)),
+    })),
+  }
+}
 
 // ---------- facts the tools hand to the model ----------
 
@@ -80,7 +104,9 @@ export function weekFacts(data, previous) {
   const reading = readingSummary(data)
   const s = M.readingStats(data.books, data.startDate, NOW)
   const neededWeek = Math.ceil(s.needPerDay * 7)
-  const weekGap = reading.thisWeek.pages - neededWeek
+  const last = previous.find((update) => update.weekOf === M.addDays(running.thisWeek.from, -7))
+  const target = last?.targets?.pages ?? neededWeek
+  const actual = reading.thisWeek.pages
   // "Even pace": the same pages every day from the start date to Opening Day.
   const seasonDays = Math.max(1, M.daysBetween(data.startDate, M.OPENING_DAY))
   const expectedByNow = Math.round((s.total * Math.min(s.daysIn, seasonDays)) / seasonDays)
@@ -89,25 +115,29 @@ export function weekFacts(data, previous) {
   let status = 'good'
   if (seasonGap < 0) {
     status = NOW < M.OPENING_DAY && -seasonGap <= weekOfPages ? 'minor' : 'major'
+  } else if (s.read < s.total && (actual === 0 || actual < target)) {
+    status = 'minor'
   }
+  const comparison = last?.targets ? 'weekly target' : 'weekly pace'
+  const pace = seasonGap === 0 ? 'on pace' : `${Math.abs(seasonGap)} pages ${seasonGap > 0 ? 'ahead of' : 'behind'} pace`
   reading.paceCheck = {
+    summary: `${actual} pages read this week against a ${comparison} of ${target}. Overall, ${s.read} of ${s.total} pages read, ${pace}.`,
     status,
     seasonSoFar: `${s.read} pages read; an even pace would be ${expectedByNow} by now, so ${Math.abs(seasonGap)} pages ${seasonGap >= 0 ? 'ahead' : 'behind'}. ${Math.round(s.actualPerDay)} a day so far against ${Math.ceil(s.needPerDay)} needed from here.`,
-    thisWeek: `${reading.thisWeek.pages} pages this week against ${neededWeek} needed per week: ${Math.abs(weekGap)} ${weekGap >= 0 ? 'over' : 'short'}.`,
+    thisWeek: `Read ${actual} pages against a ${comparison} of ${target}.`,
   }
   const phaseEnd = { p1: `${M.RACE_DAY.slice(0, 4)}-01-01`, p2: `${M.RACE_DAY.slice(0, 4)}-04-01`, p3: M.RACE_DAY }[running.currentPhase.name.replace('Phase ', 'p')]
   const longest = running.longestRun?.minutes ?? 0
   const phase1Gap = Math.max(0, 30 - longest)
   running.planCheck = `${running.thisWeek.runs} run${running.thisWeek.runs === 1 ? '' : 's'} this week, ${running.thisWeek.km} km. ${running.currentPhase.plan}. ${running.currentPhase.status}.` +
     (running.currentPhase.name === 'Phase 1' ? ` That's ${phase1Gap} minutes short of the 30-minute goal, with ${Math.max(0, M.daysBetween(NOW, phaseEnd))} days left in the phase.` : ` ${Math.max(0, M.daysBetween(NOW, phaseEnd))} days left in this phase.`)
-  const last = previous[0]
   const lastTargetsVsActual = last?.targets
     ? {
         runs: { target: last.targets.runs, actual: running.thisWeek.runs },
         longestRunMinutes: { target: last.targets.longestRunMinutes, actual: Math.max(0, ...data.runs.filter((r) => r.date >= running.thisWeek.from).map((r) => r.minutes)) },
         pages: { target: last.targets.pages, actual: reading.thisWeek.pages },
       }
-    : 'No targets yet: this is the first check-in.'
+    : 'No targets were recorded for this week.'
   const limits = targetBounds(running, reading)
   const targetLimits = Object.fromEntries(Object.entries(limits).map(([k, [lo, hi]]) => [k, `${lo} to ${hi}`]))
   return { running, reading, lastTargetsVsActual, targetLimits, previousCheckins: previous.slice(0, 2).map((u) => ({ weekOf: u.weekOf, headline: u.headline, running: u.running, reading: u.reading, targets: u.targets })) }
@@ -199,7 +229,7 @@ export function sanitizeCheckin(input, data, facts, { strict = false } = {}) {
     checkin: {
       headline: trimTo(input.headline, 90),
       running: { status: input.running.status, note: trimTo(input.running.note, 260) },
-      reading: { status: facts.reading.paceCheck.status, note: trimTo(input.reading.note, 260) },
+      reading: { status: facts.reading.paceCheck.status, note: facts.reading.paceCheck.summary },
       message: trimTo(input.message ?? '', 600),
       targets,
       adjusted,
@@ -450,11 +480,11 @@ function safeParse(s) {
 }
 
 async function main() {
-  const data = JSON.parse(await readFile(DATA_PATH, 'utf8'))
+  const data = throughReviewDate(JSON.parse(await readFile(DATA_PATH, 'utf8')), NOW)
   let store = { updates: [] }
   try { store = JSON.parse(await readFile(OUT_PATH, 'utf8')) } catch { /* first run */ }
   const weekOf = M.weekStart(NOW)
-  const previous = store.updates.filter((u) => u.weekOf !== weekOf)
+  const previous = store.updates.filter((u) => u.weekOf < weekOf)
 
   let provider = providers[PROVIDER]
   if (process.env.COACH_MOCK) provider = (await import(pathToFileURL(process.env.COACH_MOCK).href)).default
@@ -467,7 +497,7 @@ async function main() {
   console.log(JSON.stringify(update, null, 2))
   if (DRY_RUN) return
   // Re-running in the same week replaces that week's check-in.
-  store.updates = [update, ...previous].slice(0, KEEP_UPDATES)
+  store.updates = [...store.updates.filter((u) => u.weekOf > weekOf), update, ...previous].slice(0, KEEP_UPDATES)
   await writeFile(OUT_PATH, JSON.stringify(store, null, 2) + '\n')
   console.log('Saved public/coach.json')
 }
