@@ -4,7 +4,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { runCoach, sanitizeCheckin, providers, weekFacts } from './coach.mjs'
+import { reviewSunday, throughReviewDate, runCoach, sanitizeCheckin, providers, weekFacts } from './coach.mjs'
 
 const data = JSON.parse(await readFile(new URL('./fixtures/data.json', import.meta.url), 'utf8'))
 const quiet = () => {}
@@ -206,7 +206,32 @@ test('Ollama requests carry the tools and send results back by tool name', async
 })
 
 test('an ahead-of-pace reader keeps good service when the model reports a delay', () => {
+  const facts = weekFacts(data, [{ weekOf: '2026-11-09', targets: { pages: 100 } }])
   const input = { ...good, reading: { ...good.reading, status: 'minor' } }
   assert.equal(facts.reading.paceCheck.status, 'good')
   assert.equal(sanitizeCheckin(input, data, facts).checkin.reading.status, 'good')
+})
+
+test('a delayed Sunday review still covers the same Monday through Sunday', () => {
+  assert.equal(reviewSunday('2026-12-13'), '2026-12-13')
+  assert.equal(reviewSunday('2026-12-14'), '2026-12-13')
+  assert.equal(reviewSunday('2026-12-20'), '2026-12-20')
+  const snapshot = throughReviewDate({
+    runs: [{ date: '2026-12-13' }, { date: '2026-12-14' }],
+    books: [{ id: 6, page: 77 }],
+    reading: [{ date: '2026-12-13', bookId: 6, pages: 51 }, { date: '2026-12-14', bookId: 6, pages: 25 }],
+  }, '2026-12-13')
+  assert.equal(snapshot.books[0].page, 52)
+  assert.equal(snapshot.runs.length, 1)
+  assert.equal(snapshot.reading.length, 1)
+})
+
+test('a cumulative lead cannot hide zero pages or a missed weekly target', () => {
+  const previous = [{ weekOf: '2026-11-09', targets: { pages: 225 } }]
+  for (const pages of [0, 51, 225]) {
+    const snapshot = { ...data, reading: [{ date: '2026-11-19', bookId: 1, pages }] }
+    const report = weekFacts(snapshot, previous)
+    assert.equal(report.reading.paceCheck.status, pages < 225 ? 'minor' : 'good')
+    assert.ok(report.reading.paceCheck.summary.startsWith(pages + ' pages read this week against a weekly target of 225.'))
+  }
 })
