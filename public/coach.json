@@ -1,26 +1,28 @@
 {
   "updates": [
     {
-      "weekOf": "2026-12-14",
-      "date": "2026-12-14",
+      "weekOf": "2026-12-07",
+      "date": "2026-12-13",
       "createdAt": "2026-12-14T10:56:29.489Z",
       "model": "qwen2.5:14b",
-      "headline": "No runs or reading this week.",
+      "headline": "Three runs and 51 pages read. Your longest run reached 27 minutes.",
       "running": {
         "status": "minor",
-        "note": "0 runs this week, 0 km. 3 runs and a longest run of 28 minutes next week to get back on track."
+        "note": "3 of 4 planned runs completed, totalling 14.21 km. Your longest run was 27 minutes, 2 minutes over target."
       },
       "reading": {
-        "status": "good",
-        "note": "Read 0 pages this week against 227 needed per week: 227 short. 250 pages needed next week to catch up."
+        "status": "minor",
+        "note": "51 pages read against a weekly target of 225. Overall, you’re 259 pages ahead of pace for March 25."
       },
-      "message": "Let's get back to the routine next week, Eric.",
+      "message": "Aim for 28 minutes on your longest run and spread 250 pages across the week.",
       "targets": {
         "runs": 3,
         "longestRunMinutes": 28,
         "pages": 250
       },
-      "adjusted": []
+      "adjusted": [
+        "Corrected the review week and activity totals using the December 7–13 logs."
+      ]
     },
     {
       "weekOf": "2026-11-30",
