@@ -1,6 +1,28 @@
 {
   "updates": [
     {
+      "weekOf": "2026-12-21",
+      "date": "2026-12-27",
+      "createdAt": "2026-12-28T03:04:13.327Z",
+      "model": "qwen2.5:14b",
+      "headline": "One run this week, 42 pages read.",
+      "running": {
+        "status": "minor",
+        "note": "1 run this week, 6.2 km. Your longest run was 30 minutes, which is on target."
+      },
+      "reading": {
+        "status": "minor",
+        "note": "42 pages read this week against a weekly target of 250. Overall, 1354 of 4387 pages read, 7 pages ahead of pace."
+      },
+      "message": "Next week, aim for 3 runs and a longest run of 30 minutes. Push to read 250 pages.",
+      "targets": {
+        "runs": 3,
+        "longestRunMinutes": 30,
+        "pages": 250
+      },
+      "adjusted": []
+    },
+    {
       "weekOf": "2026-12-14",
       "date": "2026-12-20",
       "createdAt": "2026-12-21T02:19:17.848Z",
