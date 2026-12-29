@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T21:12:08.514Z",
+  "updatedAt": "2026-12-29T17:44:07.980Z",
   "startDate": "2026-11-18",
   "runs": [
     {
@@ -133,6 +133,13 @@
       "date": "2026-12-28",
       "km": 3.53,
       "minutes": 17,
+      "where": "treadmill"
+    },
+    {
+      "id": "1b265ffc-b32d-4e86-844f-128a1585308b",
+      "date": "2026-12-29",
+      "km": 6.16,
+      "minutes": 30,
       "where": "treadmill"
     }
   ],
