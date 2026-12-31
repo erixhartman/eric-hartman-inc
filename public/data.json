@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T16:31:53.546Z",
+  "updatedAt": "2026-12-31T17:49:57.621Z",
   "startDate": "2026-11-18",
   "runs": [
     {
@@ -191,7 +191,7 @@
       "title": "The Dawn of Everything",
       "author": "David Graeber & David Wengrow",
       "pages": 526,
-      "page": 309
+      "page": 327
     },
     {
       "id": 7,
@@ -451,6 +451,11 @@
       "date": "2026-12-31",
       "bookId": 6,
       "pages": 26
+    },
+    {
+      "date": "2026-12-31",
+      "bookId": 6,
+      "pages": 18
     }
   ]
 }
